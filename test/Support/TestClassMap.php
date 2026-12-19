@@ -39,6 +39,8 @@ final class TestClassMap implements IClassMap {
 	public function instantiateWith(string $class, array $arguments = []) { throw new LogicException(__METHOD__); }
 	public function generate($regenerate = false): void { throw new LogicException(__METHOD__); }
 	public function getApps() { throw new LogicException(__METHOD__); }
+	public function getInterfaces(): array { throw new LogicException(__METHOD__); }
+	public function getClassesByInterface(string $interface): array { throw new LogicException(__METHOD__); }
 	public function &getInstances(array $criteria = []) { throw new LogicException(__METHOD__); }
 	public function &getInstancesByInterface($interface) { throw new LogicException(__METHOD__); }
 	public function &getInstancesByAppInterface($app, $interface, $retry = false) { throw new LogicException(__METHOD__); }
