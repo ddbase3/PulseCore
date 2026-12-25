@@ -16,7 +16,7 @@
 
 namespace Base3\PulseCore\Test\Support;
 
-use Base3\CoreFoundation\Database\Api\IDatabase;
+use Base3\CoreFoundation\Database\Base\AbstractDatabase;
 use FFI;
 use RuntimeException;
 
@@ -25,7 +25,7 @@ use RuntimeException;
  * Translates the few MySQL dialect clauses used by the production repository.
  * This tests revision-controlled snapshots without transactions, NOT MySQL/MariaDB compatibility.
  */
-final class TestDatabase implements IDatabase {
+final class TestDatabase extends AbstractDatabase {
 
 	private FFI $ffi;
 	private mixed $connection = null;
@@ -55,7 +55,8 @@ final class TestDatabase implements IDatabase {
 	}
 
 	public function connected(): bool { return $this->connection !== null; }
-	public function disconnect(): void { if ($this->connection !== null) $this->ffi->sqlite3_close($this->connection); $this->connection = null; }
+	public function disconnect(): void { if ($this->connectionScopeDepth > 0) throw new RuntimeException('Scoped test connection cannot be disconnected.'); if ($this->connection !== null) $this->ffi->sqlite3_close($this->connection); $this->connection = null; }
+	public function withConnectionScope(callable $work): mixed { return $this->runConnectionScope($work); }
 	public function beginTransaction(): void { throw new RuntimeException('Transactions are not supported by the test adapter.'); }
 	public function commit(): void { throw new RuntimeException('Transactions are not supported by the test adapter.'); }
 	public function rollback(): void { throw new RuntimeException('Transactions are not supported by the test adapter.'); }

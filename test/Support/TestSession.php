@@ -16,16 +16,20 @@
 
 namespace Base3\PulseCore\Test\Support;
 
-use Base3\CoreFoundation\Session\Api\ISession;
+use Base3\CoreFoundation\Session\AbstractSession;
 
-final class TestSession implements ISession {
+final class TestSession extends AbstractSession {
 
-	public function started(): bool { return session_status() === PHP_SESSION_ACTIVE; }
-	public function getId(): string { return session_id(); }
-	public function start(): bool { if ($this->started()) return true; session_name('PULSECORE_TEST'); return session_start(); }
-	public function destroy(): bool { return session_destroy(); }
-	public function get(string $key, mixed $default = null): mixed { return $_SESSION[$key] ?? $default; }
-	public function set(string $key, mixed $value): void { $_SESSION[$key] = $value; }
-	public function has(string $key): bool { return array_key_exists($key, $_SESSION); }
-	public function remove(string $key): void { unset($_SESSION[$key]); }
+	private bool $initialized = false;
+
+	public function start(): bool {
+		if ($this->initialized || session_status() === PHP_SESSION_ACTIVE) {
+			$this->initialized = true;
+			return $this->startNativeSession();
+		}
+		$this->initialized = true;
+		session_name('PULSECORE_TEST');
+		$this->isStarted = session_start();
+		return $this->isStarted;
+	}
 }
